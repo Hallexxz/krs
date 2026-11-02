@@ -1,0 +1,29 @@
+# Конфигурация с секретами
+.env
+
+# Виртуальное окружение
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Экземпляр приложения
+instance/
+
+# Сгенерированные данные
+out/
+backup/
+uploads/
+
+# Логи
+*.log
+
+# OS
+Thumbs.db
+.DS_Store
+certs/
+pgadmin/pgpass
