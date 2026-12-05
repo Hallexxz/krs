@@ -1,0 +1,40 @@
+{# Умная пагинация: стрелки + первая/последняя + текущая±1 + пропуски #}
+{# params — словарь доп. query-параметров (search, style, sort, ...) #}
+{% macro render_pagination(p, endpoint, params={}) %}
+{% if p.pages > 1 %}
+<div class="pagination">
+    {% set ns = namespace(qs='') %}
+    {% for k, v in params.items() %}
+        {% if v %}{% set ns.qs = ns.qs + '&' + k + '=' + v|string %}{% endif %}
+    {% endfor %}
+
+    {% if p.has_prev %}
+    <a href="{{ url_for(endpoint, page=p.prev_num) }}{{ ns.qs }}" class="page-arrow">←</a>
+    {% else %}
+    <span class="page-arrow disabled">←</span>
+    {% endif %}
+
+    {% if p.pages <= 7 %}
+        {% for n in range(1, p.pages + 1) %}
+        <a href="{{ url_for(endpoint, page=n) }}{{ ns.qs }}" class="{{ 'active' if n == p.page }}">{{ n }}</a>
+        {% endfor %}
+    {% else %}
+        <a href="{{ url_for(endpoint, page=1) }}{{ ns.qs }}" class="{{ 'active' if p.page == 1 }}">1</a>
+        {% if p.page > 3 %}<span class="page-dots">…</span>{% endif %}
+        {% set start = [2, p.page - 1] | max %}
+        {% set end = [p.pages - 1, p.page + 1] | min %}
+        {% for n in range(start, end + 1) %}
+        <a href="{{ url_for(endpoint, page=n) }}{{ ns.qs }}" class="{{ 'active' if n == p.page }}">{{ n }}</a>
+        {% endfor %}
+        {% if p.page < p.pages - 2 %}<span class="page-dots">…</span>{% endif %}
+        <a href="{{ url_for(endpoint, page=p.pages) }}{{ ns.qs }}" class="{{ 'active' if p.page == p.pages }}">{{ p.pages }}</a>
+    {% endif %}
+
+    {% if p.has_next %}
+    <a href="{{ url_for(endpoint, page=p.next_num) }}{{ ns.qs }}" class="page-arrow">→</a>
+    {% else %}
+    <span class="page-arrow disabled">→</span>
+    {% endif %}
+</div>
+{% endif %}
+{% endmacro %}

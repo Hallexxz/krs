@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% from 'macros/pagination.html' import render_pagination %}
+{% block title %}Мастер-классы (управление){% endblock %}
+{% block content %}
+<h1>Мастер-классы</h1>
+<div class="actions"><a href="{{ url_for('staff.class_new') }}" class="btn btn-primary">+ Новый мастер-класс</a></div>
+<table class="table">
+    <thead><tr><th>ID</th><th>Название</th><th>Дата</th><th>Места</th><th>Цена</th><th>Статус</th><th></th></tr></thead>
+    <tbody>
+    {% for mc in classes.items %}
+    <tr>
+        <td>{{ mc.id }}</td>
+        <td>{{ mc.title }}</td>
+        <td>{{ mc.scheduled_at|format_date }}</td>
+        <td>{{ mc.capacity }}</td>
+        <td>{{ mc.price|format_price }}</td>
+        <td><span class="status-badge status-{{ mc.status }}">{{ mc.status|status_label }}</span></td>
+        <td>
+            <a href="{{ url_for('staff.class_edit', mc_id=mc.id) }}" class="btn-small">✎</a>
+            <a href="{{ url_for('staff.class_group', mc_id=mc.id) }}" class="btn-small">Группа</a>
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7">Мастер-классов нет.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{{ render_pagination(classes, 'staff.classes_list') }}
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Художественная мастерская{% endblock %}
+{% block content %}
+<h1>Добро пожаловать!</h1>
+<p class="lead">Покупайте картины учеников нашей мастерской и записывайтесь на мастер-классы.</p>
+
+<section class="section">
+    <h2>Новые картины</h2>
+    <div class="grid">
+        {% for p in paintings.items %}
+        <a href="{{ url_for('main.painting_detail', painting_id=p.id) }}" class="card">
+            <div class="card-image">{{ p.title[:1] }}</div>
+            <div class="card-body">
+                <h3>{{ p.title }}</h3>
+                <p class="author">{{ p.author.full_name }}</p>
+                <p class="price">{{ p.price|format_price }}</p>
+            </div>
+        </a>
+        {% else %}
+        <p>Картин пока нет.</p>
+        {% endfor %}
+    </div>
+    <a href="{{ url_for('main.catalog') }}" class="btn">Весь каталог →</a>
+</section>
+
+<section class="section">
+    <h2>Ближайшие мастер-классы</h2>
+    <div class="grid">
+        {% for mc in classes.items %}
+        <a href="{{ url_for('main.class_detail', mc_id=mc.id) }}" class="card">
+            <div class="card-body">
+                <h3>{{ mc.title }}</h3>
+                <p>{{ mc.scheduled_at|format_date }}</p>
+                <p class="price">{{ mc.price|format_price }}</p>
+            </div>
+        </a>
+        {% else %}
+        <p>Мастер-классов пока нет.</p>
+        {% endfor %}
+    </div>
+    <a href="{{ url_for('main.classes') }}" class="btn">Все мастер-классы →</a>
+</section>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Оплата заказа{% endblock %}
+{% block content %}
+<h1>Оплата заказа {{ order.order_number }}</h1>
+<p>Сумма: <strong>{{ order.total_amount|format_price }}</strong></p>
+
+{% if payment and payment.status == 'declined' %}
+<div class="flash flash-danger">Предыдущая попытка оплаты отклонена. Попробуйте другую карту.</div>
+{% endif %}
+
+<form method="POST" action="">
+    {{ form.hidden_tag() }}
+    {% for field in form %}
+        {% if field.type not in ['CSRFTokenField', 'SubmitField'] %}
+        <div class="form-field">
+            {{ field.label }}{{ field() }}
+            {% if field.errors %}
+            <ul class="field-errors">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            {% endif %}
+        </div>
+        {% endif %}
+    {% endfor %}
+    {{ form.submit(class_='btn btn-primary') }}
+</form>
+<p class="muted">Имитация оплаты. Реквизиты шифруются перед сохранением в БД.<br>
+Карты, оканчивающиеся на 0000, отклоняются (для демонстрации).</p>
+{% endblock %}

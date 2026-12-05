@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% from 'macros/pagination.html' import render_pagination %}
+{% block title %}Каталог картин{% endblock %}
+{% block content %}
+<h1>Каталог картин</h1>
+
+<form method="GET" action="{{ url_for('main.catalog') }}" class="filter-form">
+    <input type="text" name="search" value="{{ search }}" placeholder="Поиск по названию..." class="input-search">
+    <select name="style" class="input-select">
+        <option value="">Все стили</option>
+        {% for s in styles %}
+        <option value="{{ s }}" {{ 'selected' if s == style }}>{{ s }}</option>
+        {% endfor %}
+    </select>
+    <select name="sort" class="input-select">
+        <option value="new" {{ 'selected' if sort == 'new' }}>Сначала новые</option>
+        <option value="old" {{ 'selected' if sort == 'old' }}>Сначала старые</option>
+        <option value="price_asc" {{ 'selected' if sort == 'price_asc' }}>Цена ↑</option>
+        <option value="price_desc" {{ 'selected' if sort == 'price_desc' }}>Цена ↓</option>
+        <option value="title" {{ 'selected' if sort == 'title' }}>По названию</option>
+    </select>
+    <button type="submit" class="btn">Применить</button>
+</form>
+
+<div class="grid">
+    {% for p in paintings.items %}
+    <a href="{{ url_for('main.painting_detail', painting_id=p.id) }}" class="card">
+        <div class="card-image">{{ p.title[:1] }}</div>
+        <div class="card-body">
+            <h3>{{ p.title }}</h3>
+            <p class="author">{{ p.author.full_name }}</p>
+            {% if p.style %}<span class="tag">{{ p.style }}</span>{% endif %}
+            <p class="price">{{ p.price|format_price }}</p>
+        </div>
+    </a>
+    {% else %}
+    <p>Ничего не найдено.</p>
+    {% endfor %}
+</div>
+
+{{ render_pagination(paintings, 'main.catalog', params={'search': search, 'style': style, 'sort': sort}) }}
+{% endblock %}

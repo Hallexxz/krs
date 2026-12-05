@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% from 'macros/pagination.html' import render_pagination %}
+{% block title %}Управление пользователями{% endblock %}
+{% block content %}
+<h1>Пользователи</h1>
+<table class="table">
+    <thead>
+        <tr><th>ID</th><th>Имя</th><th>Email</th><th>Роль</th><th>Активен</th><th>Последний вход</th><th>Действия</th></tr>
+    </thead>
+    <tbody>
+    {% for u in users.items %}
+    <tr>
+        <td>{{ u.id }}</td>
+        <td>{{ u.username }}</td>
+        <td>{{ u.email }}</td>
+        <td>
+            <form method="POST" action="{{ url_for('staff.user_role', user_id=u.id) }}" style="display:inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_meta_token }}">
+                <select name="role" onchange="this.form.submit()" class="input-select">
+                    {% for r in ['client', 'employee', 'admin'] %}
+                    <option value="{{ r }}" {{ 'selected' if u.role == r }}>{{ r }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </td>
+        <td>{{ '✓' if u.is_active else '✗' }}</td>
+        <td>{{ u.last_login_at|format_date if u.last_login_at else '—' }}</td>
+        <td>
+            {% if u.id != current_user.id %}
+            <form method="POST" action="{{ url_for('staff.user_block', user_id=u.id) }}" style="display:inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_meta_token }}">
+                <button type="submit" class="btn-small {{ 'btn-danger' if u.is_active else 'btn-primary' }}">
+                    {{ 'Заблокировать' if u.is_active else 'Разблокировать' }}
+                </button>
+            </form>
+            <form method="POST" action="{{ url_for('staff.revoke_sessions', user_id=u.id) }}" style="display:inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_meta_token }}">
+                <button type="submit" class="btn-small" onclick="return confirm('Отозвать все сессии?')">Отозвать сессии</button>
+            </form>
+            {% else %}
+            <span class="muted">(вы)</span>
+            {% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7">Пользователей нет.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{{ render_pagination(users, 'staff.users_list') }}
+
+<div class="actions">
+    <a href="{{ url_for('staff.security_logs') }}" class="btn">Журнал аудита</a>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}{{ mc.title }}{% endblock %}
+{% block content %}
+<div class="detail">
+    <div class="detail-info">
+        <h1>{{ mc.title }}</h1>
+        <p>Дата: <strong>{{ mc.scheduled_at|format_date }}</strong></p>
+        {% if mc.instructor %}<p>Преподаватель: {{ mc.instructor }}</p>{% endif %}
+        <p>Длительность: {{ mc.duration_minutes }} мин</p>
+        <p>Вместимость: {{ mc.capacity }} человек</p>
+        <p>Свободно мест: {{ free }}</p>
+        {% if mc.room %}<p>Аудитория: {{ mc.room }}</p>{% endif %}
+        {% if mc.description %}<p class="description">{{ mc.description }}</p>{% endif %}
+        <p class="price-big">{{ mc.price|format_price }}</p>
+
+        {% if current_user.is_authenticated %}
+        <form method="POST" action="{{ url_for('staff.enroll', mc_id=mc.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_meta_token }}">
+            <button type="submit" class="btn btn-primary" {{ 'disabled' if free == 0 }}>
+                {{ 'Записаться' if free > 0 else 'Мест нет' }}
+            </button>
+        </form>
+        {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Войдите, чтобы записаться</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

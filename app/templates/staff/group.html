@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Группа — {{ mc.title }}{% endblock %}
+{% block content %}
+<h1>Группа: {{ mc.title }}</h1>
+<p>Дата: {{ mc.scheduled_at|format_date }} | Вместимость: {{ mc.capacity }}</p>
+<table class="table">
+    <thead><tr><th>Пользователь</th><th>Email</th><th>Статус</th><th>Отметить</th></tr></thead>
+    <tbody>
+    {% for e in enrollments %}
+    <tr>
+        <td>{{ e.user.username }}</td>
+        <td>{{ e.user.email }}</td>
+        <td><span class="status-badge status-{{ e.status }}">{{ e.status|status_label }}</span></td>
+        <td>
+            {% if e.status == 'enrolled' %}
+            <form method="POST" action="{{ url_for('staff.class_attendance', mc_id=mc.id) }}" style="display:inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_meta_token }}">
+                <input type="hidden" name="user_id" value="{{ e.user_id }}">
+                <input type="hidden" name="attended" value="true">
+                <button type="submit" class="btn-small btn-primary">Был</button>
+            </form>
+            <form method="POST" action="{{ url_for('staff.class_attendance', mc_id=mc.id) }}" style="display:inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_meta_token }}">
+                <input type="hidden" name="user_id" value="{{ e.user_id }}">
+                <input type="hidden" name="attended" value="false">
+                <button type="submit" class="btn-small btn-danger">Не пришёл</button>
+            </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">Записей нет.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+<a href="{{ url_for('staff.classes_list') }}" class="btn">← Назад</a>
+{% endblock %}

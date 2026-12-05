@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Оформление заказа{% endblock %}
+{% block content %}
+<h1>Оформление заказа</h1>
+<table class="table">
+    <thead><tr><th>Картина</th><th>Цена</th><th>Кол-во</th><th>Сумма</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+    <tr>
+        <td>{{ item.painting.title }}</td>
+        <td>{{ item.unit_price|format_price }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>{{ item.line_total|format_price }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><td colspan="3">Итого:</td><td><strong>{{ total|format_price }}</strong></td></tr></tfoot>
+</table>
+
+<form method="POST" action="">
+    {{ form.hidden_tag() }}
+    {% for field in form %}
+        {% if field.type not in ['CSRFTokenField', 'SubmitField'] %}
+        <div class="form-field">{{ field.label }}{{ field() }}</div>
+        {% endif %}
+    {% endfor %}
+    {{ form.submit(class_='btn btn-primary') }}
+</form>
+{% endblock %}

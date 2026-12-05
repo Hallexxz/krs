@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Личный кабинет{% endblock %}
+{% block content %}
+<h1>Личный кабинет</h1>
+<div class="cabinet-grid">
+    <div class="cabinet-section">
+        <h2>Последние заказы</h2>
+        {% for o in orders.items %}
+        <a href="{{ url_for('cabinet.order_detail', order_id=o.id) }}" class="list-item">
+            <span>{{ o.order_number }}</span>
+            <span class="status-badge status-{{ o.status }}">{{ o.status|status_label }}</span>
+            <span>{{ o.total_amount|format_price }}</span>
+            <span>{{ o.created_at|format_date }}</span>
+        </a>
+        {% else %}
+        <p>Заказов нет.</p>
+        {% endfor %}
+        <a href="{{ url_for('cabinet.orders') }}" class="btn">Все заказы →</a>
+    </div>
+    <div class="cabinet-section">
+        <h2>Записи на мастер-классы</h2>
+        {% for e in enrollments %}
+        <div class="list-item">
+            <a href="{{ url_for('main.class_detail', mc_id=e.master_class_id) }}">{{ e.master_class.title }}</a>
+            <span class="status-badge status-{{ e.status }}">{{ e.status|status_label }}</span>
+        </div>
+        {% else %}
+        <p>Записей нет.</p>
+        {% endfor %}
+    </div>
+</div>
+<div class="cabinet-actions">
+    <a href="{{ url_for('cabinet.profile') }}" class="btn">Профиль</a>
+    <a href="{{ url_for('cabinet.password') }}" class="btn">Сменить пароль</a>
+</div>
+{% endblock %}

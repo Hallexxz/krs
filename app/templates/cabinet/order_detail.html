@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Заказ {{ order.order_number }}{% endblock %}
+{% block content %}
+<h1>Заказ {{ order.order_number }}</h1>
+<p>Статус: <span class="status-badge status-{{ order.status }}">{{ order.status|status_label }}</span></p>
+<p>Дата: {{ order.created_at|format_date }}</p>
+{% if order.paid_at %}<p>Оплачен: {{ order.paid_at|format_date }}</p>{% endif %}
+{% if order.comment %}<p>Комментарий: {{ order.comment }}</p>{% endif %}
+
+<table class="table">
+    <thead><tr><th>Картина</th><th>Цена</th><th>Кол-во</th><th>Сумма</th></tr></thead>
+    <tbody>
+    {% for item in order.items %}
+    <tr>
+        <td><a href="{{ url_for('main.painting_detail', painting_id=item.painting_id) }}">{{ item.painting.title }}</a></td>
+        <td>{{ item.unit_price|format_price }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>{{ item.line_total|format_price }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><td colspan="3">Итого:</td><td><strong>{{ order.total_amount|format_price }}</strong></td></tr></tfoot>
+</table>
+
+{% if order.status == 'pending_payment' %}
+<div class="actions">
+    <a href="{{ url_for('shop.payment', order_id=order.id) }}" class="btn btn-primary">Оплатить</a>
+    <form method="POST" action="{{ url_for('shop.cancel', order_id=order.id) }}" style="display:inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_meta_token }}">
+        <button type="submit" class="btn btn-danger" onclick="return confirm('Отменить заказ?')">Отменить</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

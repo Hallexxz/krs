@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% from 'macros/pagination.html' import render_pagination %}
+{% block title %}Журнал аудита{% endblock %}
+{% block content %}
+<h1>Журнал аудита</h1>
+
+<form method="GET" action="{{ url_for('staff.security_logs') }}" class="filter-form">
+    <select name="action" class="input-select">
+        <option value="">Все действия</option>
+        {% for a in actions %}
+        <option value="{{ a }}" {{ 'selected' if a == action }}>{{ a }}</option>
+        {% endfor %}
+    </select>
+    <select name="severity" class="input-select">
+        <option value="">Любая серьёзность</option>
+        <option value="INFO" {{ 'selected' if severity == 'INFO' }}>INFO</option>
+        <option value="WARN" {{ 'selected' if severity == 'WARN' }}>WARN</option>
+        <option value="ERROR" {{ 'selected' if severity == 'ERROR' }}>ERROR</option>
+    </select>
+    <button type="submit" class="btn">Фильтр</button>
+</form>
+
+<table class="table">
+    <thead>
+        <tr><th>ID</th><th>Время</th><th>Действие</th><th>Пользователь</th><th>IP</th><th>Сущность</th><th>Детали</th><th>Уровень</th></tr>
+    </thead>
+    <tbody>
+    {% for log in logs.items %}
+    <tr>
+        <td>{{ log.id }}</td>
+        <td>{{ log.created_at|format_date }}</td>
+        <td><strong>{{ log.action }}</strong></td>
+        <td>{{ log.user.username if log.user else '—' }}</td>
+        <td>{{ log.ip_address or '—' }}</td>
+        <td>{{ log.entity_type or '—' }}:{{ log.entity_id or '—' }}</td>
+        <td class="muted">{{ log.details if log.details else '—' }}</td>
+        <td><span class="status-badge status-{{ log.severity|lower }}">{{ log.severity }}</span></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8">Записей нет.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{{ render_pagination(logs, 'staff.security_logs', params={'action': action, 'severity': severity}) }}
+{% endblock %}

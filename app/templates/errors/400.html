@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Ошибка 400 — неверный запрос{% endblock %}
+{% block content %}
+<div class="error-page">
+    <h1>400</h1>
+    <p>Неверный запрос.</p>
+    <p class="error-detail">Возможно, истёк срок действия формы или отсутствует CSRF-токен.</p>
+    <a href="{{ url_for('main.index') }}" class="btn">На главную</a>
+</div>
+{% endblock %}

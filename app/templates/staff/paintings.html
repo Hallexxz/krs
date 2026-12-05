@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from 'macros/pagination.html' import render_pagination %}
+{% block title %}Управление картинами{% endblock %}
+{% block content %}
+<h1>Картины</h1>
+<div class="actions"><a href="{{ url_for('staff.painting_new') }}" class="btn btn-primary">+ Новая картина</a></div>
+<table class="table">
+    <thead><tr><th>ID</th><th>Название</th><th>Автор</th><th>Цена</th><th>Остаток</th><th>Статус</th><th></th></tr></thead>
+    <tbody>
+    {% for p in paintings.items %}
+    <tr>
+        <td>{{ p.id }}</td>
+        <td>{{ p.title }}</td>
+        <td>{{ p.author.full_name }}</td>
+        <td>{{ p.price|format_price }}</td>
+        <td>{{ p.stock_quantity }}</td>
+        <td><span class="status-badge status-{{ p.status }}">{{ p.status|status_label }}</span></td>
+        <td>
+            <a href="{{ url_for('staff.painting_edit', painting_id=p.id) }}" class="btn-small">✎</a>
+            <form method="POST" action="{{ url_for('staff.painting_archive', painting_id=p.id) }}" style="display:inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_meta_token }}">
+                <button type="submit" class="btn-small btn-danger" onclick="return confirm('Снять с продажи?')">Archive</button>
+            </form>
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7">Картин нет.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{{ render_pagination(paintings, 'staff.paintings_list') }}
+{% endblock %}

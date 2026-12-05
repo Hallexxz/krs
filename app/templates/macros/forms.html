@@ -1,0 +1,30 @@
+{# Макрос для рендеринга поля формы с меткой, ошибками и CSRF-токеном #}
+{% macro render_field(field) %}
+<div class="form-field">
+    {{ field.label }}
+    {{ field(**kwargs) if kwargs else field() }}
+    {% if field.errors %}
+        <ul class="field-errors">
+            {% for error in field.errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{# Макрос для всей формы: скрытый CSRF + кнопка #}
+{% macro render_form(form, submit_label='Сохранить') %}
+<form method="POST" action="">
+    {{ form.hidden_tag() }}
+    {% for field in form %}
+        {% if field.type not in ['CSRFTokenField', 'SubmitField'] %}
+            {{ render_field(field) }}
+        {% endif %}
+    {% endfor %}
+    {{ form.submit(class_='btn btn-primary') if submit_label == form.submit.label.text else '' }}
+    {% if submit_label != form.submit.label.text %}
+        <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+    {% endif %}
+</form>
+{% endmacro %}

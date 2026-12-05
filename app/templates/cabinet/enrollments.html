@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Мои записи{% endblock %}
+{% block content %}
+<h1>Мои записи на мастер-классы</h1>
+<table class="table">
+    <thead><tr><th>Мастер-класс</th><th>Дата</th><th>Статус</th><th></th></tr></thead>
+    <tbody>
+    {% for e in enrollments %}
+    <tr>
+        <td><a href="{{ url_for('main.class_detail', mc_id=e.master_class_id) }}">{{ e.master_class.title }}</a></td>
+        <td>{{ e.master_class.scheduled_at|format_date }}</td>
+        <td><span class="status-badge status-{{ e.status }}">{{ e.status|status_label }}</span></td>
+        <td>
+            {% if e.status == 'enrolled' or e.status == 'waitlist' %}
+            <form method="POST" action="{{ url_for('staff.enroll', mc_id=e.master_class_id) }}" style="display:inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_meta_token }}">
+                <button type="submit" class="btn-small">Отменить запись</button>
+            </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">Записей нет.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

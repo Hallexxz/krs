@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Корзина{% endblock %}
+{% block content %}
+<h1>Корзина</h1>
+{% if items %}
+<table class="table">
+    <thead><tr><th>Картина</th><th>Цена</th><th>Кол-во</th><th>Сумма</th><th></th></tr></thead>
+    <tbody>
+    {% for item in items %}
+    <tr>
+        <td><a href="{{ url_for('main.painting_detail', painting_id=item.painting.id) }}">{{ item.painting.title }}</a></td>
+        <td>{{ item.unit_price|format_price }}</td>
+        <td>
+            <form method="POST" action="{{ url_for('shop.cart_update', painting_id=item.painting.id) }}" style="display:inline-flex">
+                {{ form.hidden_tag() }}
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.painting.stock_quantity }}" class="input-qty">
+                <button type="submit" class="btn-small">↻</button>
+            </form>
+        </td>
+        <td>{{ item.line_total|format_price }}</td>
+        <td><a href="{{ url_for('shop.cart_remove', painting_id=item.painting.id) }}" class="btn-small btn-danger">✕</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><td colspan="3">Итого:</td><td><strong>{{ total|format_price }}</strong></td><td></td></tr></tfoot>
+</table>
+<div class="actions">
+    <a href="{{ url_for('shop.checkout_view') }}" class="btn btn-primary">Оформить заказ</a>
+    <a href="{{ url_for('main.catalog') }}" class="btn">Продолжить покупки</a>
+</div>
+{% else %}
+<p>Корзина пуста.</p>
+<a href="{{ url_for('main.catalog') }}" class="btn">В каталог</a>
+{% endif %}
+{% endblock %}

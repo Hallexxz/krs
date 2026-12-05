@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}{{ painting.title }}{% endblock %}
+{% block content %}
+<div class="detail">
+    <div class="detail-image">{{ painting.title[:1] }}</div>
+    <div class="detail-info">
+        <h1>{{ painting.title }}</h1>
+        <p class="author">Автор: <strong>{{ painting.author.full_name }}</strong></p>
+        {% if painting.style %}<p>Стиль: {{ painting.style }}</p>{% endif %}
+        {% if painting.technique %}<p>Техника: {{ painting.technique }}</p>{% endif %}
+        {% if painting.width_cm and painting.height_cm %}
+        <p>Размер: {{ painting.width_cm }} × {{ painting.height_cm }} см</p>
+        {% endif %}
+        {% if painting.year_created %}<p>Год: {{ painting.year_created }}</p>{% endif %}
+        {% if painting.description %}<p class="description">{{ painting.description }}</p>{% endif %}
+        <p class="price-big">{{ painting.price|format_price }}</p>
+        <p>В наличии: {{ painting.stock_quantity }} шт.</p>
+
+        {% if current_user.is_authenticated %}
+        <form method="POST" action="{{ url_for('shop.cart_add') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_meta_token }}">
+            <input type="hidden" name="painting_id" value="{{ painting.id }}">
+            <input type="number" name="quantity" value="1" min="1" max="{{ painting.stock_quantity }}" class="input-qty">
+            <button type="submit" class="btn btn-primary" {{ 'disabled' if painting.stock_quantity == 0 }}>
+                {{ 'В корзину' if painting.stock_quantity > 0 else 'Нет в наличии' }}
+            </button>
+        </form>
+        {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Войдите, чтобы купить</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Профиль{% endblock %}
+{% block content %}
+<h1>Профиль</h1>
+<p>Имя пользователя: <strong>{{ current_user.username }}</strong></p>
+<p>Email: <strong>{{ current_user.email }}</strong></p>
+<p>Роль: <strong>{{ current_user.role|status_label }}</strong></p>
+{% if current_user.phone_tail %}<p>Телефон: {{ current_user.phone_masked }}</p>{% endif %}
+{% if current_user.document_type %}<p>Документ: {{ current_user.document_type|status_label }} {{ '••••' }}</p>{% endif %}
+
+<form method="POST" action="">
+    {{ form.hidden_tag() }}
+    {% for field in form %}
+        {% if field.type not in ['CSRFTokenField', 'SubmitField'] %}
+        <div class="form-field">
+            {{ field.label }}{{ field() }}
+            {% if field.errors %}
+            <ul class="field-errors">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            {% endif %}
+        </div>
+        {% endif %}
+    {% endfor %}
+    {{ form.submit(class_='btn btn-primary') }}
+</form>
+<p>Телефон и документ хранятся в БД в зашифрованном виде (Fernet).</p>
+{% endblock %}

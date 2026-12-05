@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Новый мастер-класс' if is_new else 'Редактирование МК' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Новый мастер-класс' if is_new else 'Редактирование: ' + mc.title }}</h1>
+<form method="POST" action="">
+    {{ form.hidden_tag() }}
+    {% for field in form %}
+        {% if field.type not in ['CSRFTokenField', 'SubmitField'] %}
+        <div class="form-field">
+            {{ field.label }}{{ field() }}
+            {% if field.errors %}
+            <ul class="field-errors">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            {% endif %}
+        </div>
+        {% endif %}
+    {% endfor %}
+    {{ form.submit(class_='btn btn-primary') }}
+</form>
+<a href="{{ url_for('staff.classes_list') }}" class="btn">← Назад</a>
+{% endblock %}

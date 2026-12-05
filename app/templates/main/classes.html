@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from 'macros/pagination.html' import render_pagination %}
+{% block title %}Мастер-классы{% endblock %}
+{% block content %}
+<h1>Мастер-классы</h1>
+<div class="grid">
+    {% for mc in classes.items %}
+    <a href="{{ url_for('main.class_detail', mc_id=mc.id) }}" class="card">
+        <div class="card-body">
+            <h3>{{ mc.title }}</h3>
+            <p>{{ mc.scheduled_at|format_date }}</p>
+            <p>Свободно: {{ mc.capacity - enrolled_count if enrolled_count is defined else mc.capacity }} из {{ mc.capacity }}</p>
+            <p class="price">{{ mc.price|format_price }}</p>
+        </div>
+    </a>
+    {% else %}
+    <p>Мастер-классов пока нет.</p>
+    {% endfor %}
+</div>
+{{ render_pagination(classes, 'main.classes') }}
+{% endblock %}

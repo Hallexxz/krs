@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Оплата прошла{% endblock %}
+{% block content %}
+<div class="success-page">
+    <h1>✓ Оплата прошла успешно</h1>
+    <p>Заказ <strong>{{ order.order_number }}</strong> оплачен.</p>
+    <p>Сумма: {{ order.total_amount|format_price }}</p>
+    <p>Дата: {{ order.paid_at|format_date }}</p>
+    <a href="{{ url_for('cabinet.order_detail', order_id=order.id) }}" class="btn">Детали заказа</a>
+    <a href="{{ url_for('main.catalog') }}" class="btn">Продолжить покупки</a>
+</div>
+{% endblock %}
