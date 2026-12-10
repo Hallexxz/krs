@@ -1,0 +1,138 @@
+{
+  "info": {
+    "name": "Художественная мастерская — тестирование",
+    "description": "Коллекция для проверки API через Postman.\n\nВажно: перед POST-запросами выполните GET-запрос к странице,\nчтобы получить CSRF-токен из meta-тега и cookie сессии.\n\nPostman автоматически сохраняет cookie между запросами\n(включите 'Automatically follow redirects' и 'Send cookies').",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://127.0.0.1:5000", "type": "string"},
+    {"key": "csrf_token", "value": "", "type": "string"}
+  ],
+  "item": [
+    {
+      "name": "1. Главная и каталог",
+      "item": [
+        {
+          "name": "GET / — главная",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/"
+          },
+          "test": ["pm.test('200', () => pm.response.to.have.status(200))"]
+        },
+        {
+          "name": "GET /catalog — каталог",
+          "request": {"method": "GET", "url": "{{base_url}}/catalog"},
+          "test": ["pm.test('200', () => pm.response.to.have.status(200))"]
+        },
+        {
+          "name": "GET /catalog?search=Закат — поиск",
+          "request": {"method": "GET", "url": "{{base_url}}/catalog?search=Закат"},
+          "test": ["pm.test('200', () => pm.response.to.have.status(200))"]
+        },
+        {
+          "name": "GET /catalog/1 — детали картины",
+          "request": {"method": "GET", "url": "{{base_url}}/catalog/1"},
+          "test": ["pm.test('200', () => pm.response.to.have.status(200))"]
+        },
+        {
+          "name": "GET /classes — мастер-классы",
+          "request": {"method": "GET", "url": "{{base_url}}/classes"},
+          "test": ["pm.test('200', () => pm.response.to.have.status(200))"]
+        }
+      ]
+    },
+    {
+      "name": "2. Аутентификация",
+      "item": [
+        {
+          "name": "GET /auth/login — страница входа",
+          "request": {"method": "GET", "url": "{{base_url}}/auth/login"},
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "// Извлекаем CSRF-токен из meta-тега",
+                  "let body = pm.response.text();",
+                  "let match = body.match(/name=\"csrf-token\" content=\"([^\"]+)\"/);",
+                  "if (match) { pm.variables.set('csrf_token', match[1]); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/login — вход (client)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/login",
+            "header": [{"key": "Content-Type", "value": "application/x-www-form-urlencoded"}],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {"key": "email", "value": "client@artstudio.ru"},
+                {"key": "password", "value": "Demo!2026"},
+                {"key": "csrf_token", "value": "{{csrf_token}}"},
+                {"key": "submit", "value": "Войти"}
+              ]
+            }
+          },
+          "test": ["pm.test('302 redirect', () => pm.response.to.have.status(302))"]
+        },
+        {
+          "name": "GET /cabinet — кабинет (после входа)",
+          "request": {"method": "GET", "url": "{{base_url}}/cabinet"},
+          "test": ["pm.test('200', () => pm.response.to.have.status(200))"]
+        },
+        {
+          "name": "GET /auth/logout — выход",
+          "request": {"method": "GET", "url": "{{base_url}}/auth/logout"},
+          "test": ["pm.test('302 redirect', () => pm.response.to.have.status(302))"]
+        }
+      ]
+    },
+    {
+      "name": "3. Защищённые маршруты",
+      "item": [
+        {
+          "name": "GET /cabinet без входа → redirect",
+          "request": {"method": "GET", "url": "{{base_url}}/cabinet"},
+          "test": ["pm.test('302 redirect на login', () => { pm.response.to.have.status(302); pm.expect(pm.response.headers.get('Location')).to.include('/auth/login'); })"]
+        },
+        {
+          "name": "GET /staff/paintings без входа → redirect",
+          "request": {"method": "GET", "url": "{{base_url}}/staff/paintings"},
+          "test": ["pm.test('302 redirect', () => pm.response.to.have.status(302))"]
+        }
+      ]
+    },
+    {
+      "name": "4. Безопасность (атаки)",
+      "item": [
+        {
+          "name": "SQLi в поиске: ?search=' OR 1=1 --",
+          "request": {"method": "GET", "url": "{{base_url}}/catalog?search=' OR 1=1 --"},
+          "test": ["pm.test('200 (не падает)', () => pm.response.to.have.status(200))"]
+        },
+        {
+          "name": "SQLi в сортировке: ?sort=price;DROP TABLE",
+          "request": {"method": "GET", "url": "{{base_url}}/catalog?sort=price;DROP TABLE paintings"},
+          "test": ["pm.test('200 (whitelist отклоняет)', () => pm.response.to.have.status(200))"]
+        },
+        {
+          "name": "404 — несуществующая страница",
+          "request": {"method": "GET", "url": "{{base_url}}/nonexistent"},
+          "test": ["pm.test('404', () => pm.response.to.have.status(404))"]
+        },
+        {
+          "name": "Open redirect: ?next=http://evil.example",
+          "request": {"method": "GET", "url": "{{base_url}}/auth/login?next=http://evil.example"},
+          "test": ["pm.test('200 (страница входа)', () => pm.response.to.have.status(200))"]
+        }
+      ]
+    }
+  ]
+}
